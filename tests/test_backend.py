@@ -42,7 +42,7 @@ def test_authenticate_valid(
     user, auth_token = auth.authenticate(request)
     assert user
     assert user.username == "username"
-    assert auth_token == token.encode('utf8')
+    assert auth_token == token.encode("utf8")
 
 
 def test_authenticate_invalid(rf, cognito_well_known_keys, jwk_private_key_two):
