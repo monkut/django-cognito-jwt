@@ -1,0 +1,3 @@
+kind: Fixed
+body: Raise `TokenError` (HTTP 401) instead of `KeyError` (HTTP 500) when the token header has no `kid`
+time: 2026-12-04T15:00:00.000000+09:00
