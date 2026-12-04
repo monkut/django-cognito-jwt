@@ -1,23 +1,103 @@
+[project]
+name = "django-cognito-jwt"
+version = "1.0.0"
+description = "Django backends for AWS Cognito JWT"
+readme = "README.rst"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Michael van Tellingen", email = "m.vantellingen@labdigital.nl" }]
+requires-python = ">=3.11"
+dependencies = [
+    "Django>=5.2",
+    "cryptography",
+    "djangorestframework",
+    "pyjwt",
+    "requests",
+]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
+
+[project.urls]
+Homepage = "https://github.com/labd/django-cognito-jwt"
+Documentation = "https://django-cognito-jwt.readthedocs.io/"
+Changelog = "https://github.com/labd/django-cognito-jwt/blob/master/CHANGELOG.md"
+
+[dependency-groups]
+dev = [
+    "coverage[toml]>=7",
+    "pytest>=8",
+    "pytest-cov>=6",
+    "pytest-django>=4.9",
+    "pytest-responses>=0.5.1",
+    "ruff>=0.17",
+    "tox>=4.26",
+    "tox-uv>=1.28",
+]
+docs = [
+    "sphinx>=1.4.0",
+]
 
 [build-system]
-requires = ["setuptools>=40.6.0", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.uv]
+# supply-chain: only resolve releases at least 14 days old; use
+# exclude-newer-package for urgent security fixes
+exclude-newer = "14 days"
+
+[tool.uv.exclude-newer-package]
+# Locked versions newer than the 14-day cutoff; remove after 2026-11-09
+certifi = "2026-10-27T00:00:00Z"  # 2026.10.23 fixes GHSA-6q48-6c7w-9gw2
+filelock = "2026-10-27T00:00:00Z"  # 4.2.4 fixes GHSA-2g95-wg33-c5x2 GHSA-567q-5qvw-pf92 GHSA-9vhv-jxww-xfm5 ...
+uv = "2026-10-27T00:00:00Z"  # 0.13.5 fixes GHSA-hq85-5cpj-mr62
+virtualenv = "2026-10-27T00:00:00Z"  # 21.14.13 fixes GHSA-394h-qwmc-48pf GHSA-43mp-35q3-x3fq GHSA-494p-63j8-28p3 ...
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/django_cognito_jwt"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/django_cognito_jwt",
+    "tests",
+    "CHANGELOG.md",
+    "CHANGES",
+    "LICENSE",
+    "README.rst",
+]
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+strict = true
+testpaths = ["tests"]
 
 [tool.coverage.run]
 branch = true
 source = ["django_cognito_jwt"]
 
 [tool.coverage.paths]
-source = ["src", ".tox/*/site-packages"]
+source = ["src", "*/.tox/*/site-packages"]
 
 [tool.coverage.report]
 show_missing = true
 
-[tool.isort]
-line_length = 88
-multi_line_output = 3
-include_trailing_comma = true
-balanced_wrapping = true
-default_section = "THIRDPARTY"
-known_first_party = ["django_cognito_jwt", "tests"]
-use_parentheses = true
+[tool.ruff]
+line-length = 88
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["django_cognito_jwt", "tests"]

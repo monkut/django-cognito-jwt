@@ -38,16 +38,20 @@ class TokenValidator:
         except jwt.DecodeError as exc:
             raise TokenError(str(exc))
 
+        kid = headers.get("kid")
+        if not kid:
+            raise TokenError("Token header has no 'kid'")
+
         if getattr(settings, "COGNITO_PUBLIC_KEYS_CACHING_ENABLED", False):
-            cache_key = "django_cognito_jwt:%s" % headers["kid"]
+            cache_key = "django_cognito_jwt:%s" % kid
             jwk_data = cache.get(cache_key)
 
             if not jwk_data:
-                jwk_data = self._json_web_keys.get(headers["kid"])
+                jwk_data = self._json_web_keys.get(kid)
                 timeout = getattr(settings, "COGNITO_PUBLIC_KEYS_CACHING_TIMEOUT", 300)
                 cache.set(cache_key, jwk_data, timeout=timeout)
         else:
-            jwk_data = self._json_web_keys.get(headers["kid"])
+            jwk_data = self._json_web_keys.get(kid)
 
         if jwk_data:
             return RSAAlgorithm.from_jwk(jwk_data)
@@ -65,6 +69,10 @@ class TokenValidator:
                 issuer=self.pool_url,
                 algorithms=["RS256"],
             )
-        except jwt.InvalidTokenError as exc:
+        except (
+            jwt.InvalidTokenError,
+            jwt.ExpiredSignatureError,
+            jwt.DecodeError,
+        ) as exc:
             raise TokenError(str(exc))
         return jwt_data

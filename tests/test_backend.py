@@ -1,3 +1,4 @@
+import jwt
 import pytest
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -36,8 +37,7 @@ def test_authenticate_valid(
         USER_MODEL.objects, "get_or_create_for_cognito", func, raising=False
     )
 
-    authorization_header = f"bearer {token}"
-    request = rf.get("/", HTTP_AUTHORIZATION=authorization_header)
+    request = rf.get("/", HTTP_AUTHORIZATION=b"bearer %s" % token.encode("utf8"))
     auth = backend.JSONWebTokenAuthentication()
     user, auth_token = auth.authenticate(request)
     assert user
@@ -55,8 +55,7 @@ def test_authenticate_invalid(rf, cognito_well_known_keys, jwk_private_key_two):
         },
     )
 
-    authorization_header = f"bearer {token}"
-    request = rf.get("/", HTTP_AUTHORIZATION=authorization_header)
+    request = rf.get("/", HTTP_AUTHORIZATION=b"bearer %s" % token.encode("utf8"))
     auth = backend.JSONWebTokenAuthentication()
 
     with pytest.raises(AuthenticationFailed):
@@ -90,5 +89,13 @@ def test_authenticate_error_spaces(rf):
 def test_authenticate_error_response_code():
     client = Client()
     resp = client.get("/", HTTP_AUTHORIZATION=b"bearer random iets")
+
+    assert resp.status_code == status.HTTP_401_UNAUTHORIZED
+
+
+def test_authenticate_error_no_kid_response_code():
+    token = jwt.encode({"sub": "admin"}, key=None, algorithm="none")
+    client = Client()
+    resp = client.get("/", HTTP_AUTHORIZATION=f"bearer {token}")
 
     assert resp.status_code == status.HTTP_401_UNAUTHORIZED

@@ -1,21 +1,15 @@
-.. start-no-pypi
-.. image:: https://github.com/labd/django-cognito-jwt/workflows/Python%20Tests/badge.svg
-    :target: https://github.com/labd/django-cognito-jwt/workflows/Python%20Tests/
-
-.. image:: http://codecov.io/github/LabD/django-cognito-jwt/coverage.svg?branch=master
-    :target: http://codecov.io/github/LabD/django-cognito-jwt?branch=master
+Django Cognito JWT
+==================
 
 .. image:: https://img.shields.io/pypi/v/django-cognito-jwt.svg
-    :target: https://pypi.python.org/pypi/django-cognito-jwt/
+    :target: https://pypi.org/project/django-cognito-jwt/
+
+.. image:: https://github.com/labd/django-cognito-jwt/actions/workflows/python-test.yml/badge.svg
+    :target: https://github.com/labd/django-cognito-jwt/actions/workflows/python-test.yml
 
 .. image:: https://readthedocs.org/projects/django-cognito-jwt/badge/?version=latest
     :target: https://django-cognito-jwt.readthedocs.io/en/latest/?badge=latest
     :alt: Documentation Status
-.. end-no-pypi
-
-
-Django Cognito JWT
-==================
 
 An Authentication backend for Django Rest Framework for AWS Cognito JWT tokens
 
@@ -72,3 +66,18 @@ you can use the ``COGNITO_USER_MODEL`` setting.
 .. code-block:: python
 
 	COGNITO_USER_MODEL = "myproject.AppUser"
+
+
+Releasing
+=========
+
+Changes are tracked with `changie <https://changie.dev/>`_. Add a changelog
+entry to every pull request with a user-facing change:
+
+.. code-block:: shell
+
+   changie new
+
+When entries are merged to the default branch, a release pull request is
+opened (or updated) automatically. Merging that pull request tags the release,
+creates the GitHub release and publishes the package to PyPI.

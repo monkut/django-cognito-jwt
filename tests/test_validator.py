@@ -1,4 +1,8 @@
+import json
+
+import jwt
 import pytest
+from jwt.algorithms import RSAAlgorithm
 from utils import create_jwt_token
 
 from django_cognito_jwt import validator
@@ -75,3 +79,26 @@ def test_validate_token_caching(
     auth_again = validator.TokenValidator("eu-central-1", "bla", "my-audience")
     auth_again.validate(token)
     assert len(responses.calls) == responses_calls
+
+
+@pytest.mark.parametrize("is_cache_enabled", [False, True])
+def test_validate_token_error_no_kid_alg_none(settings, is_cache_enabled):
+    settings.COGNITO_PUBLIC_KEYS_CACHING_ENABLED = is_cache_enabled
+    token = jwt.encode({"sub": "admin"}, key=None, algorithm="none")
+    auth = validator.TokenValidator("eu-central-1", "bla", "my-audience")
+
+    with pytest.raises(validator.TokenError):
+        auth.validate(token)
+
+
+@pytest.mark.parametrize("is_cache_enabled", [False, True])
+def test_validate_token_error_no_kid_rs256(
+    settings, jwk_private_key_one, is_cache_enabled
+):
+    settings.COGNITO_PUBLIC_KEYS_CACHING_ENABLED = is_cache_enabled
+    secret = RSAAlgorithm.from_jwk(json.dumps(jwk_private_key_one))
+    token = jwt.encode({"sub": "admin"}, secret, algorithm="RS256")
+    auth = validator.TokenValidator("eu-central-1", "bla", "my-audience")
+
+    with pytest.raises(validator.TokenError):
+        auth.validate(token)
