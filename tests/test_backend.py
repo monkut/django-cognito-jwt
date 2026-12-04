@@ -36,8 +36,7 @@ def test_authenticate_valid(
         USER_MODEL.objects, "get_or_create_for_cognito", func, raising=False
     )
 
-    authorization_header = f"bearer {token}"
-    request = rf.get("/", HTTP_AUTHORIZATION=authorization_header)
+    request = rf.get("/", HTTP_AUTHORIZATION=b"bearer %s" % token.encode("utf8"))
     auth = backend.JSONWebTokenAuthentication()
     user, auth_token = auth.authenticate(request)
     assert user
@@ -55,8 +54,7 @@ def test_authenticate_invalid(rf, cognito_well_known_keys, jwk_private_key_two):
         },
     )
 
-    authorization_header = f"bearer {token}"
-    request = rf.get("/", HTTP_AUTHORIZATION=authorization_header)
+    request = rf.get("/", HTTP_AUTHORIZATION=b"bearer %s" % token.encode("utf8"))
     auth = backend.JSONWebTokenAuthentication()
 
     with pytest.raises(AuthenticationFailed):
